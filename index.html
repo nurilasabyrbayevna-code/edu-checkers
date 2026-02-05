@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>EduCheckers Білім Платформасы</title>
+<style>
+body { font-family: Arial; margin:0; background:#f4f6f8; text-align:center; }
+nav { background:#2c3e50; padding:10px; }
+nav button {
+    background:#3498db; color:white;
+    border:none; padding:10px 15px;
+    margin:5px; cursor:pointer;
+}
+.section { display:none; padding:20px; }
+.active { display:block; }
+
+#board {
+    width:480px; height:480px;
+    margin:20px auto;
+    display:grid;
+    grid-template-columns:repeat(8,1fr);
+    border:4px solid #333;
+}
+.cell { width:60px; height:60px; }
+.dark { background:#769656; }
+.light { background:#eeeed2; }
+
+.piece {
+    width:40px; height:40px;
+    border-radius:50%;
+    margin:10px auto;
+    cursor:pointer;
+}
+.white { background:white; border:2px solid #000; }
+.black { background:black; }
+
+#questionBox {
+    display:none;
+    background:white;
+    border:2px solid #333;
+    padding:15px;
+    width:320px;
+    margin:15px auto;
+}
+button.answer { margin:5px; padding:6px 10px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<nav>
+    <button onclick="showSection('home')">Басты бет</button>
+    <button onclick="showSection('rules')">Ереже</button>
+    <button onclick="showSection('game')">Ойнау</button>
+    <button onclick="showSection('teacher')">Мұғалімге</button>
+</nav>
+
+<div id="home" class="section active">
+    <h1>EduCheckers</h1>
+    <p>Шылауларды ойын арқылы меңгеру платформасы</p>
+</div>
+
+<div id="rules" class="section">
+    <h2>Шылаулар ережесі</h2>
+    <p><b>Жалғаулық:</b> және, бірақ, алайда</p>
+    <p><b>Септеулік:</b> үшін, туралы, дейін</p>
+    <p><b>Демеулік:</b> ғана, ғой, ма</p>
+</div>
+
+<div id="game" class="section">
+    <h2>Ойынды баста</h2>
+    <div id="board"></div>
+    <div id="questionBox">
+        <p id="questionText"></p>
+        <div id="answers"></div>
+    </div>
+</div>
+
+<div id="teacher" class="section">
+    <h2>Мұғалімге арналған</h2>
+    <p>Бұл ойын 5–7 сыныптарға тиімді.</p>
+    <p>Оқушылар ережені ойын арқылы меңгереді.</p>
+</div>
+
+<script>
+function showSection(id){
+    document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+const board = document.getElementById("board");
+let selectedPiece=null;
+let targetCell=null;
+
+const whiteQuestions=[
+{q:"«Үшін» қай шылау?", options:["Жалғаулық","Септеулік","Демеулік"], correct:1},
+{q:"Жалғаулық не істейді?", options:["Байланыстырады","Қимыл","Зат"], correct:0},
+{q:"«Ғой» қай шылау?", options:["Жалғаулық","Демеулік","Септеулік"], correct:1}
+];
+
+const blackQuestions=[
+{q:"Мен сен үшін келдім. Шылау?", options:["үшін","сен","келдім"], correct:0},
+{q:"Бұл кітап та қызық. Шылау?", options:["та","кітап","қызық"], correct:0},
+{q:"Ол әрі ақылды. Шылау?", options:["әрі","ол","ақылды"], correct:0}
+];
+
+function createBoard(){
+    for(let i=0;i<64;i++){
+        const cell=document.createElement("div");
+        cell.classList.add("cell");
+        if((Math.floor(i/8)+i)%2===0){
+            cell.classList.add("light");
+        }else{
+            cell.classList.add("dark");
+            if(i<24) addPiece(cell,"black");
+            if(i>39) addPiece(cell,"white");
+        }
+        cell.onclick=()=>moveAttempt(cell);
+        board.appendChild(cell);
+    }
+}
+
+function addPiece(cell,color){
+    const piece=document.createElement("div");
+    piece.classList.add("piece",color);
+    piece.onclick=(e)=>{e.stopPropagation();selectedPiece=piece;}
+    cell.appendChild(piece);
+}
+
+function moveAttempt(cell){
+    if(!selectedPiece||cell.children.length>0) return;
+    targetCell=cell;
+    askQuestion(selectedPiece.classList.contains("white")?"white":"black");
+}
+
+function askQuestion(color){
+    const qset=color==="white"?whiteQuestions:blackQuestions;
+    const q=qset[Math.floor(Math.random()*qset.length)];
+    document.getElementById("questionText").innerText=q.q;
+    const answersDiv=document.getElementById("answers");
+    answersDiv.innerHTML="";
+
+    q.options.forEach((opt,i)=>{
+        const btn=document.createElement("button");
+        btn.className="answer";
+        btn.innerText=opt;
+        btn.onclick=()=>checkAnswer(i===q.correct);
+        answersDiv.appendChild(btn);
+    });
+
+    document.getElementById("questionBox").style.display="block";
+}
+
+function checkAnswer(correct){
+    document.getElementById("questionBox").style.display="none";
+    if(correct){ targetCell.appendChild(selectedPiece); }
+    else{ alert("Қате жауап!"); }
+    selectedPiece=null;
+    targetCell=null;
+}
+
+createBoard();
+</script>
+
+</body>
+</html>
